@@ -1,0 +1,9 @@
+{
+  "name": "ROBO AI — Your Personal AI Assistant",
+  "short_name": "ROBO AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#071426",
+  "theme_color": "#071426",
+  "description": "ROBO AI personal assistant"
+}

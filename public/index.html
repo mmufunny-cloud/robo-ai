@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426">
+<meta name="description" content="ROBO AI — Your Personal AI Assistant">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>ROBO AI — Your Personal AI Assistant</title>
+<style>
+:root{color-scheme:dark;--bg:#071426;--panel:#0e2038;--line:#203b5c;--blue:#36c5ff;--muted:#9bb2cc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#174b70 0,#071426 48%);font:16px system-ui;color:#eef7ff;min-height:100vh}
+header{padding:22px 18px 12px;text-align:center}.logo{width:66px;height:66px;border-radius:22px;margin:auto;background:linear-gradient(145deg,#183d61,#071426);border:1px solid #3c9bc9;display:grid;place-items:center;font-size:34px;box-shadow:0 0 28px #159bd455}
+h1{letter-spacing:3px;margin:12px 0 2px;font-size:28px}header p{margin:0;color:var(--muted)}
+main{max-width:760px;margin:18px auto;padding:0 14px}.card{background:#0b1b30ef;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 16px 50px #0005}
+.status{display:flex;align-items:center;gap:8px;color:#8de6bb;font-size:13px;margin-bottom:14px}.dot{width:8px;height:8px;background:#5be39b;border-radius:50%}
+#chat{height:min(43vh,410px);min-height:250px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px 14px}
+.msg{padding:12px 14px;border-radius:16px;max-width:90%;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.bot{background:#142d49;border:1px solid #24496c;align-self:flex-start}.user{background:#075985;align-self:flex-end}
+form{display:flex;gap:8px;margin-top:12px}input[type=text]{min-width:0;flex:1;background:#071426;border:1px solid #294968;border-radius:14px;padding:14px;color:white;font-size:16px}
+button,.fileLabel{border:0;border-radius:14px;background:linear-gradient(135deg,#31c7ff,#2878e8);color:#001526;font-weight:700;padding:12px 15px;font-size:14px;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tools button,.fileLabel{background:#102943;border:1px solid #284b6a;color:#ccecff;border-radius:999px;padding:9px 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.small{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 2px 0}
+#photo{display:none}.preview{max-width:120px;max-height:120px;border-radius:12px;display:none;margin-top:8px;border:1px solid var(--line)}
+footer{text-align:center;color:#7590ac;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header><div class="logo">🤖</div><h1>ROBO AI</h1><p>Your Personal AI Assistant</p></header>
+<main><section class="card">
+<div class="status"><span class="dot"></span><span id="status">ROBO AI · connection check ho raha hai…</span></div>
+<div id="chat" aria-live="polite"><div class="msg bot">Namaste! 👋 Main ROBO AI hoon.\n\nAap Hindi ya English mein chat kar sakte hain. Aap photo bhi bhej sakte hain, bolkar sawaal pooch sakte hain, aur Creator Studio se social-media content banwa sakte hain.</div></div>
+<div class="tools">
+<button type="button" onclick="creatorMode('YouTube video ke liye title, description, tags aur hashtags banao.')">YouTube Creator</button>
+<button type="button" onclick="creatorMode('Facebook post ke liye caption, description aur hashtags banao.')">Facebook Creator</button>
+<button type="button" onclick="fillPrompt('Mujhe English seekhne mein madad karo. Aaj ka ek chhota lesson do.')">Learn English</button>
+</div>
+<div class="row">
+<label class="fileLabel" for="photo">📷 Photo choose karein</label><input id="photo" type="file" accept="image/*">
+<button id="mic" type="button">🎙️ Bolkar poochhein</button>
+<button id="speak" type="button">🔊 Voice ON/OFF</button>
+</div>
+<img id="preview" class="preview" alt="Selected photo preview">
+<form id="form"><input id="prompt" type="text" autocomplete="off" placeholder="ROBO AI se kuch poochhein…" aria-label="Message"><button id="send" type="submit">Send</button></form>
+<p class="small">Privacy: Messages AI service ko bheje jaate hain jab aap Send karte hain. Private details, password ya OTP na bhejein. Microphone/photo permission sirf apni marzi se dein. Voice feature browser/device support par depend karta hai.</p>
+</section></main><footer>© <span id="year"></span> ROBO AI · Independent project</footer>
+<script>
+const chat=document.querySelector('#chat'),form=document.querySelector('#form'),input=document.querySelector('#prompt');
+const photo=document.querySelector('#photo'),preview=document.querySelector('#preview'),send=document.querySelector('#send');
+let selectedImage=null,voiceOn=false,mode='chat',history=[];
+document.querySelector('#year').textContent=new Date().getFullYear();
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function fillPrompt(t){input.value=t;input.focus()}
+function creatorMode(t){mode='creator';fillPrompt(t)}
+async function checkHealth(){try{const r=await fetch('/api/health');const d=await r.json();document.querySelector('#status').textContent=d.aiConfigured?'AI connection ready':'Prototype ready · server par AI key set karni baaki hai';}catch{document.querySelector('#status').textContent='Server se connection nahi hua';}}
+checkHealth();
+photo.addEventListener('change',()=>{const f=photo.files?.[0];if(!f){selectedImage=null;preview.style.display='none';return;}if(!f.type.startsWith('image/')||f.size>4*1024*1024){alert('4 MB se chhoti image select karein.');photo.value='';return;}const reader=new FileReader();reader.onload=()=>{selectedImage=reader.result;preview.src=selectedImage;preview.style.display='block';};reader.readAsDataURL(f);});
+form.addEventListener('submit',async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;add(message,'user');input.value='';send.disabled=true;const waiting=add('ROBO AI soch raha hai…','bot');
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history, imageData:selectedImage,mode})});const data=await r.json();waiting.remove();if(!r.ok)throw new Error(data.error||'Request fail hua.');add(data.answer,'bot');history.push({role:'user',content:message},{role:'assistant',content:data.answer});history=history.slice(-8);if(voiceOn)speakText(data.answer);}
+catch(err){waiting.textContent=err.message||'Connection error. Server check karein.';}finally{send.disabled=false;selectedImage=null;photo.value='';preview.style.display='none';mode='chat';}});
+function speakText(text){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=/[\u0900-\u097F]/.test(text)?'hi-IN':'en-US';window.speechSynthesis.speak(u);}
+document.querySelector('#speak').addEventListener('click',()=>{voiceOn=!voiceOn;document.querySelector('#speak').textContent=voiceOn?'🔊 Voice ON':'🔇 Voice OFF';});
+document.querySelector('#mic').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Aapke browser mein voice input support nahi hai. Chrome mein try karein.');return;}const rec=new SR();rec.lang='hi-IN';rec.onresult=e=>{input.value=e.results[0][0].transcript;input.focus();};rec.onerror=()=>alert('Microphone use nahi ho paya. Permission check karein.');rec.start();});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+</script>
+</body></html>
